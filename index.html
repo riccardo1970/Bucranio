@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Bucranio, montaggio corna</title>
+<meta name="description" content="Istruzioni animate per montare e smontare le corna del bucranio stampato in 3D.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:'Cinzel';font-weight:400;font-display:swap;src:url(font/cinzel-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Cinzel';font-weight:600;font-display:swap;src:url(font/cinzel-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Sans 3';font-weight:400;font-display:swap;src:url(font/source-sans-3-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Sans 3';font-weight:700;font-display:swap;src:url(font/source-sans-3-latin-700-normal.woff2) format('woff2')}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:#fff;font:18px/1.45 'Source Sans 3',Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+p{margin:0}
+main{max-width:1080px;margin:auto}
+video{cursor:pointer;display:block;width:100%;aspect-ratio:9/16;background:#fff}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px}
+button{min-height:52px;padding:6px 0;border:1.5px solid #fff;border-radius:0;background:#000;color:#fff;font:700 15px/1.15 'Source Sans 3',Arial,sans-serif;cursor:pointer}
+button[aria-pressed=true]{background:#fff;color:#000}
+button:focus-visible{outline:3px solid #ff6a55;outline-offset:2px}
+article{padding:30px 20px 44px;display:grid;gap:26px}
+h1{font-size:46px}h2{font-size:25px;font-weight:600;margin-bottom:8px}
+.big{font-size:24px;font-weight:700;line-height:1.2}
+dl{margin:0 0 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+dd{margin:0;font-size:22px;font-weight:700;line-height:1.1}
+section{border-top:1px solid #fff;padding-top:16px}
+.warn{background:#fff;color:#000;border:0;padding:18px 18px 20px}
+.warn strong{display:block;font-size:clamp(20px,6.1vw,34px);line-height:1.1;margin-bottom:8px}
+img{width:190px;max-width:100%;justify-self:end}
+@media(min-width:640px){
+main{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start}
+.film{position:sticky;top:0;width:min(46vw,calc((100vh - 72px)*9/16))}
+article{padding:36px 32px}.warn strong{font-size:clamp(22px,3vw,32px)}}
+@media(min-width:640px) and (max-width:900px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}.film{width:min(46vw,calc((100vh - 130px)*9/16))}}
+</style>
+</head>
+<body>
+<main>
+<div class="film">
+<video id="film" src="bucranio.mp4" poster="poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Animazione: come avvitare e svitare le corna del bucranio"></video>
+<nav aria-label="Vai al passaggio">
+<button id="sx" data-a="4.3" data-b="11.8">Corno sinistro</button>
+<button id="dx" data-a="12.5" data-b="20.4">Corno destro</button>
+<button id="sm" data-a="23.4" data-b="29.2">Smontaggio</button>
+<button id="pa">Pausa</button>
+</nav>
+</div>
+<article>
+<div><h1>Bucranio</h1>
+<p class="big" style="margin-top:12px">Le due corna si avvitano<br>in versi opposti.</p>
+<p style="margin-top:10px">Metti il cranio di fronte a&nbsp;te, con il muso in&nbsp;basso. Sinistro e&nbsp;destro sono quelli che vedi&nbsp;tu. Il senso di rotazione vale guardando il&nbsp;corno di lato, dalla punta verso il&nbsp;cranio.</p></div>
+<section class="warn"><strong>FRAGILE: NON FORZARE MAI</strong>
+<p>È stampato in PLA e&nbsp;si spezza con la torsione. Gira piano, con la punta delle&nbsp;dita. Se senti resistenza, fermati e&nbsp;torna indietro.</p></section>
+<section><h2>Montaggio</h2>
+<dl><div><dt>Corno sinistro</dt><dd>Senso orario</dd></div><div><dt>Corno destro</dt><dd>Senso antiorario</dd></div></dl>
+<p>Avvita piano. Fermati appena il&nbsp;corno appoggia. Alla fine le&nbsp;punte sono in&nbsp;alto; se non sono allineate, non stringere&nbsp;oltre.</p></section>
+<section><h2>Smontaggio</h2>
+<dl><div><dt>Corno sinistro</dt><dd>Senso antiorario</dd></div><div><dt>Corno destro</dt><dd>Senso orario</dd></div></dl>
+<p>Svita piano, senza tirare né&nbsp;piegare.</p></section>
+<section><p><strong>Impugna il corno alla base, mai dalla punta:</strong> dalla punta fa&nbsp;leva e&nbsp;spezza il&nbsp;perno. Con l’altra mano tieni fermo il&nbsp;cranio. Le&nbsp;filettature sono opposte: le&nbsp;corna non&nbsp;si&nbsp;scambiano.</p></section>
+<img src="logo.svg" alt="Curiae Veteres">
+</article>
+</main>
+<script>
+{
+const v=document.getElementById('film'),bs=[...document.querySelectorAll('nav button[data-a]')],pa=document.getElementById('pa');
+const mark=()=>bs.forEach(b=>b.setAttribute('aria-pressed',v.currentTime>=+b.dataset.a-.05&&v.currentTime<+b.dataset.b));
+// se il server non consente di saltare nel video, lo scarica intero e lo usa da memoria
+let mem;
+const load=()=>mem??=fetch('bucranio.mp4').then(r=>r.blob()).then(b=>new Promise(ok=>{v.addEventListener('loadedmetadata',ok,{once:true});v.src=URL.createObjectURL(b)})).catch(()=>{});
+v.addEventListener('error',()=>{if(!mem)load().then(()=>v.play().catch(()=>{}))});
+bs.forEach(b=>b.addEventListener('click',async()=>{const a=+b.dataset.a;if(!v.seekable.length||v.seekable.end(0)<a)await load();v.currentTime=a;v.play().catch(()=>{});mark();v.scrollIntoView({block:'nearest'})}));
+const tog=()=>v.paused?v.play().catch(()=>{}):v.pause(),lab=()=>pa.textContent=v.paused?'Avvia':'Pausa';
+pa.addEventListener('click',tog);v.addEventListener('click',tog);
+for(const e of ['play','pause'])v.addEventListener(e,lab);
+v.addEventListener('timeupdate',mark);mark();
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){v.removeAttribute('autoplay');v.pause()}
+lab();
+}
+</script>
+</body>
+</html>
