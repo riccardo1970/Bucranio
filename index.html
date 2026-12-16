@@ -16,7 +16,10 @@ body{margin:0;background:#000;color:#fff;font:18px/1.45 'Source Sans 3',Arial,sa
 h1,h2{font-family:Cinzel,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
 p{margin:0}
 main{max-width:1080px;margin:auto}
-video{cursor:pointer;display:block;width:100%;aspect-ratio:9/16;background:#fff}
+.film{display:flex;flex-direction:column;height:100vh;height:100svh}
+.sc{flex:0 1 calc(100vw*16/9);min-height:0;background:linear-gradient(#fff 83.33%,#000 0)}
+.sc.fine{background:#000}
+video{cursor:pointer;display:block;height:100%;aspect-ratio:9/16;max-width:100%;margin:auto;-webkit-mask:linear-gradient(90deg,#0000,#000 3%,#000 97%,#0000);mask:linear-gradient(90deg,#0000,#000 3%,#000 97%,#0000)}
 nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px}
 button{min-height:52px;padding:6px 0;border:1.5px solid #fff;border-radius:0;background:#000;color:#fff;font:700 15px/1.15 'Source Sans 3',Arial,sans-serif;cursor:pointer}
 button[aria-pressed=true]{background:#fff;color:#000}
@@ -32,21 +35,21 @@ section{border-top:1px solid #fff;padding-top:16px}
 img{width:190px;max-width:100%;justify-self:end}
 @media(min-width:640px){
 main{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start}
-.film{position:sticky;top:0;width:min(46vw,calc((100vh - 72px)*9/16))}
-article{padding:36px 32px}.warn strong{font-size:clamp(22px,3vw,32px)}}
+.film{height:auto;position:sticky;top:0;width:min(46vw,calc((100vh - 72px)*9/16))}
+.sc{flex:none}video{width:100%;height:auto;-webkit-mask:none;mask:none}article{padding:36px 32px}.warn strong{font-size:clamp(22px,3vw,32px)}}
 @media(min-width:640px) and (max-width:900px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}.film{width:min(46vw,calc((100vh - 130px)*9/16))}}
 </style>
 </head>
 <body>
 <main>
 <div class="film">
-<video id="film" src="bucranio.mp4" poster="poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Animazione: come avvitare e svitare le corna del bucranio"></video>
 <nav aria-label="Vai al passaggio">
 <button id="sx" data-a="4.3" data-b="11.8">Corno sinistro</button>
 <button id="dx" data-a="12.5" data-b="20.4">Corno destro</button>
 <button id="sm" data-a="23.4" data-b="29.2">Smontaggio</button>
 <button id="pa">Pausa</button>
 </nav>
+<div class="sc"><video id="film" src="bucranio.mp4" poster="poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Animazione: come avvitare e svitare le corna del bucranio"></video></div>
 </div>
 <article>
 <div><h1>Bucranio</h1>
@@ -67,12 +70,12 @@ article{padding:36px 32px}.warn strong{font-size:clamp(22px,3vw,32px)}}
 <script>
 {
 const v=document.getElementById('film'),bs=[...document.querySelectorAll('nav button[data-a]')],pa=document.getElementById('pa');
-const mark=()=>bs.forEach(b=>b.setAttribute('aria-pressed',v.currentTime>=+b.dataset.a-.05&&v.currentTime<+b.dataset.b));
+const mark=()=>{v.parentNode.classList.toggle('fine',v.currentTime>29.35);bs.forEach(b=>b.setAttribute('aria-pressed',v.currentTime>=+b.dataset.a-.05&&v.currentTime<+b.dataset.b))};
 // se il server non consente di saltare nel video, lo scarica intero e lo usa da memoria
 let mem;
 const load=()=>mem??=fetch('bucranio.mp4').then(r=>r.blob()).then(b=>new Promise(ok=>{v.addEventListener('loadedmetadata',ok,{once:true});v.src=URL.createObjectURL(b)})).catch(()=>{});
 v.addEventListener('error',()=>{if(!mem)load().then(()=>v.play().catch(()=>{}))});
-bs.forEach(b=>b.addEventListener('click',async()=>{const a=+b.dataset.a;if(!v.seekable.length||v.seekable.end(0)<a)await load();v.currentTime=a;v.play().catch(()=>{});mark();v.scrollIntoView({block:'nearest'})}));
+bs.forEach(b=>b.addEventListener('click',async()=>{const a=+b.dataset.a;if(!v.seekable.length||v.seekable.end(0)<a)await load();v.currentTime=a;v.play().catch(()=>{});mark()}));
 const tog=()=>v.paused?v.play().catch(()=>{}):v.pause(),lab=()=>pa.textContent=v.paused?'Avvia':'Pausa';
 pa.addEventListener('click',tog);v.addEventListener('click',tog);
 for(const e of ['play','pause'])v.addEventListener(e,lab);
